@@ -1,0 +1,165 @@
+/* ===== 上传区域 ===== */
+.upload-area {
+    cursor: pointer;
+}
+
+.upload-area.drag-over {
+    border-color: #3b82f6;
+    background-color: rgba(59, 130, 246, 0.06);
+}
+
+.upload-area.uploaded {
+    cursor: default;
+    border-style: solid;
+    border-color: rgba(16, 185, 129, 0.4);
+    background-color: rgba(16, 185, 129, 0.04);
+}
+
+/* ===== 颜色图例小方块 ===== */
+.legend-color {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    margin-right: 4px;
+    vertical-align: middle;
+}
+
+/* ===== 切片按钮 ===== */
+.slice-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #64748b;
+    border: 1px solid #e2e8f0;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    font-size: 13px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.slice-btn:hover {
+    background: #f1f5f9;
+    color: #334155;
+    border-color: #cbd5e1;
+}
+
+.slice-btn.active {
+    background: #2563eb;
+    color: #ffffff;
+    border-color: #2563eb;
+    box-shadow: 0 1px 4px rgba(37, 99, 235, 0.3);
+}
+
+.slice-btn.has-lesion {
+    border-color: #fca5a5;
+}
+
+.slice-btn.has-lesion.active {
+    background: #dc2626;
+    border-color: #dc2626;
+    box-shadow: 0 1px 4px rgba(220, 38, 38, 0.3);
+}
+
+/* ===== 图片样式 ===== */
+#viewer-content img {
+    max-height: 220px;
+    width: auto;
+    image-rendering: auto;
+}
+
+/* ===== 加载动画 ===== */
+.spinner {
+    width: 40px;
+    height: 40px;
+    border: 3px solid #e2e8f0;
+    border-top-color: #2563eb;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* ===== Lightbox 全屏查看 ===== */
+#lightbox {
+    animation: fadeIn 0.2s ease;
+}
+#lightbox.showing {
+    display: block;
+}
+#lightbox-img {
+    animation: zoomIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+@keyframes zoomIn {
+    from { transform: scale(0.9); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+/* 缩略图列表 */
+#lightbox-thumbs::-webkit-scrollbar {
+    width: 4px;
+}
+#lightbox-thumbs::-webkit-scrollbar-track {
+    background: transparent;
+}
+#lightbox-thumbs::-webkit-scrollbar-thumb {
+    background: #94a3b8;
+    border-radius: 2px;
+}
+
+.lb-thumb {
+    width: 80px;
+    height: 80px;
+    object-fit: contain;
+    border-radius: 6px;
+    border: 2px solid #475569;
+    cursor: pointer;
+    opacity: 0.5;
+    transition: all 0.15s ease;
+    flex-shrink: 0;
+    background: #ffffff;
+}
+
+.lb-thumb:hover {
+    opacity: 0.8;
+}
+
+.lb-thumb.active {
+    border-color: #60a5fa;
+    opacity: 1;
+    box-shadow: 0 0 10px rgba(96, 165, 250, 0.5);
+}
+
+.lb-thumb.has-lesion {
+    border-color: #7f1d1d;
+}
+
+.lb-thumb.has-lesion.active {
+    border-color: #ef4444;
+    box-shadow: 0 0 10px rgba(239, 68, 68, 0.5);
+}
+
+/* ===== Toast ===== */
+#toast {
+    padding: 12px 24px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #fff;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+    transition: opacity 0.3s;
+}
+
+#toast.error { background: rgba(220, 38, 38, 0.9); }
+#toast.info { background: rgba(37, 99, 235, 0.9); }
+#toast.success { background: rgba(16, 185, 129, 0.9); }

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>心肌5类分割系统</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-gradient-to-b from-[#dce8f8] to-[#f9f5ef] text-slate-800 min-h-screen flex flex-col">
+
+    <!-- 固定顶栏 -->
+    <header class="fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur border-b border-blue-100 shadow-sm">
+        <div class="max-w-5xl mx-auto px-6 py-4 text-center">
+            <h1 class="text-2xl font-bold tracking-wider text-blue-700">心肌5类分割系统</h1>
+        </div>
+    </header>
+
+    <!-- 主内容 -->
+    <main class="max-w-5xl mx-auto w-full px-6 pt-24 pb-12 flex-1">
+
+        <!-- 上传区域 -->
+        <section id="upload-section" class="mb-6">
+            <div id="upload-area" class="upload-area rounded-xl border-2 border-dashed border-blue-300 bg-white/60 p-8 text-center transition-all shadow-sm">
+                <input type="file" id="file-input" accept=".nii.gz" class="hidden">
+                <div id="upload-placeholder" class="flex flex-col items-center gap-3">
+                    <svg class="w-12 h-12 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                              d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                    </svg>
+                    <p class="text-slate-500">拖拽文件到此处或 <span class="text-blue-600 font-medium">点击上传</span></p>
+                    <p class="text-xs text-slate-400">支持 .nii.gz 格式</p>
+                </div>
+                <div id="upload-info" class="hidden items-center justify-center gap-3">
+                    <svg class="w-5 h-5 text-emerald-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <span id="file-name" class="text-slate-600 truncate max-w-xs"></span>
+                    <button id="reset-btn" class="ml-2 text-slate-400 hover:text-red-500 transition-colors p-1" title="重新上传">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 图像展示区域 -->
+        <section id="viewer-section" class="mb-6">
+            <div id="viewer-placeholder" class="rounded-xl bg-white/70 border border-blue-100 p-20 text-center shadow-sm">
+                <p class="text-slate-400 text-lg">请上传文件</p>
+            </div>
+
+            <div id="loading" class="hidden rounded-xl bg-white/70 border border-blue-100 p-20 text-center shadow-sm">
+                <div class="spinner mx-auto mb-4"></div>
+                <p class="text-slate-500">正在分析...</p>
+            </div>
+
+            <div id="viewer-content" class="hidden relative rounded-xl bg-white/80 border border-blue-100 p-6 shadow-sm">
+                <!-- 颜色图例 - 右上角 (5类) -->
+                <div class="absolute top-3 right-4 text-xs text-slate-500 flex flex-wrap gap-x-3 gap-y-1 bg-white/80 rounded-lg px-3 py-1.5 backdrop-blur-sm border border-blue-50">
+                    <span><span class="legend-color bg-slate-800 border border-slate-400"></span>背景</span>
+                    <span><span class="legend-color bg-blue-600"></span>LV心腔</span>
+                    <span><span class="legend-color bg-emerald-500"></span>正常心肌</span>
+                    <span><span class="legend-color bg-red-500"></span>MI梗死</span>
+                    <span><span class="legend-color bg-yellow-400"></span>MVO阻塞</span>
+                </div>
+
+                <!-- 三张图 -->
+                <div class="flex flex-col md:flex-row gap-4 mt-8">
+                    <div class="flex-1 text-center">
+                        <img id="img-original" class="mx-auto rounded-lg bg-slate-50 border border-slate-200" alt="原始图像">
+                        <p class="mt-2 text-sm text-slate-400">原始图像</p>
+                    </div>
+                    <div class="flex-1 text-center">
+                        <img id="img-prediction" class="mx-auto rounded-lg bg-slate-50 border border-slate-200" alt="分割结果">
+                        <p class="mt-2 text-sm text-slate-400">分割结果</p>
+                    </div>
+                    <div class="flex-1 text-center">
+                        <img id="img-overlay" class="mx-auto rounded-lg bg-slate-50 border border-slate-200" alt="叠加效果">
+                        <p class="mt-2 text-sm text-slate-400">叠加效果</p>
+                    </div>
+                </div>
+
+                <!-- 切片选择器 -->
+                <div id="slice-selector" class="flex items-center justify-center gap-2 mt-6 flex-wrap"></div>
+            </div>
+        </section>
+
+        <!-- 智能诊断结果 (5类: MI+MVO) -->
+        <section id="diagnosis-section" class="hidden rounded-xl bg-white/80 border border-blue-100 p-6 shadow-sm">
+            <h2 class="text-lg font-semibold mb-4 text-blue-800">智能诊断结果</h2>
+            <div id="diagnosis-content" class="flex flex-col items-center gap-3">
+                <!-- 第一行: 病灶状态 -->
+                <div id="lesion-status" class="flex items-center gap-2"></div>
+                <!-- 第二行: 病灶占比 -->
+                <div id="lesion-ratio" class="flex items-center gap-3"></div>
+                <!-- 第三行: MI和MVO详情 -->
+                <div id="lesion-details" class="flex items-center gap-6 text-sm"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 全屏查看 Overlay -->
+    <div id="lightbox" class="fixed inset-0 z-[90] hidden bg-slate-900/80 backdrop-blur-sm">
+        <div id="lightbox-info" class="absolute top-4 left-1/2 -translate-x-1/2 text-sm text-slate-300 bg-white/10 rounded-lg px-4 py-1.5 z-10 backdrop-blur-sm"></div>
+        <div class="w-full h-full flex items-center justify-center gap-4 px-4">
+            <div class="flex-1 flex items-center justify-center cursor-zoom-out min-w-0" id="lightbox-main">
+                <img id="lightbox-img" class="w-[75vmin] h-[75vmin] max-w-[75vw] max-h-[90vh] object-contain rounded-lg shadow-2xl select-none bg-white" alt="">
+            </div>
+            <div id="lightbox-thumbs" class="w-24 shrink-0 h-[90vh] overflow-y-auto flex flex-col gap-2 py-2 pr-1 scrollbar-thin"></div>
+        </div>
+    </div>
+
+    <!-- Toast 提示 -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] hidden"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
